@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Management System - India</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #00b4d8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: none;
+        }
+
+        .container.active {
+            display: block;
+        }
+
+        .auth-container {
+            max-width: 400px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .auth-header {
+            margin-bottom: 30px;
+        }
+
+        .auth-header h2 {
+            color: #1e3c72;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .auth-header p {
+            color: #666;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            background: white;
+            color: #1e3c72;
+            border-bottom-color: #1e3c72;
+        }
+
+        .tab:hover {
+            background: #e3f2fd;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 180, 216, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #757575 0%, #9e9e9e 100%);
+        }
+
+        .btn-auth {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            font-size: 18px;
+            padding: 18px;
+        }
+
+        .btn-auth:hover {
+            box-shadow: 0 10px 25px rgba(30, 60, 114, 0.3);
+        }
+
+        .auth-switch {
+            color: #666;
+            text-decoration: none;
+            font-weight: 500;
+            color: #1e3c72;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #e3f2fd;
+        }
+
+        .status-paid { color: #4caf50; font-weight: bold; }
+        .status-pending { color: #ff9800; font-weight: bold; }
+        .status-overdue { color: #f44336; font-weight: bold; }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .total-loans { border-top: 4px solid #1e3c72; }
+        .total-customers { border-top: 4px solid #2a5298; }
+        .pending-payments { border-top: 4px solid #00b4d8; }
+        .overdue-loans { border-top: 4px solid #4caf50; }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #f44336;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #4caf50;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Signup Container -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-header">
+            <h1>💰 LMS</h1>
+            <h2>Welcome Back</h2>
+            <p>Sign in to your Loan Management account</p>
+        </div>
+        
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Email or Mobile *</label>
+                <input type="text" id="loginUsername" placeholder="john@example.com or 9876543210" required>
+            </div>
+            <div class="form-group">
+                <label>Password *</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn btn-auth">Login</button>
+        </form>
+
+        <p style="margin-top: 20px;">
+            Don't have an account? <a href="#" id="showSignup" class="auth-switch">Sign up here</a>
+        </p>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="mainContainer" class="container">
+        <div class="header">
+            <h1>💰 Loan Management System</h1>
+            <p>Indian Rupee Format | Complete Loan Tracking</p>
+        </div>
+
+        <div style="background: #f8f9fa; padding: 15px 30px; text-align: right;">
+            <span id="userInfo" style="margin-right: 15px; font-weight: 500; color: #333;"></span>
+            <button id="logoutBtn" class="btn btn-danger btn-small">Logout</button>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="dashboard">Dashboard</div>
+            <div class="tab" data-tab="new-loan">New Loan</div>
+            <div class="tab" data-tab="loans">All Loans</div>
+            <div class="tab" data-tab="customers">Customers</div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-stats">
+                <div class="stat-card total-loans">
+                    <div class="stat-number" id="totalLoans">₹0</div>
+                    <div>Total Loans</div>
+                </div>
+                <div class="stat-card total-customers">
+                    <div class="stat-number" id="totalCustomers">0</div>
+                    <div>Total Customers</div>
+                </div>
+                <div class="stat-card pending-payments">
+                    <div class="stat-number" id="pendingPayments">₹0</div>
+                    <div>Pending Payments</div>
+                </div>
+                <div class="stat-card overdue-loans">
+                    <div class="stat-number" id="overdueLoans">0</div>
+                    <div>Overdue Loans</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3>Recent Activity</h3>
+                <table id="recentActivity">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- New Loan Form -->
+        <div id="new-loan" class="tab-content">
+            <h2>Add New Loan</h2>
+            <form id="loanForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Customer Name *</label>
+                        <input type="text" id="customerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <input type="tel" id="customerPhone" placeholder="9876543210">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email (Optional)</label>
+                    <input type="email" id="customerEmail">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Loan Amount (₹) *</label>
+                        <input type="number" id="loanAmount" min="1000" step="100" required placeholder="50000">
+                    </div>
+                    <div class="form-group">
+                        <label>Interest Rate (% p.a.) *</label>
+                        <input type="number" id="interestRate" min="5" max="36" step="0.25" value="12" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Loan Term *</label>
+                        <select id="loanTerm" required>
+                            <option value="6">6 Months</option>
+                            <option value="12" selected>12 Months (1 Year)</option>
+                            <option value="24">24 Months (2 Years)</option>
+                            <option value="36">36 Months (3 Years)</option>
+                            <option value="60">60 Months (5 Years)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Start Date *</label>
+                        <input type="date" id="startDate" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Create Loan</button>
+            </form>
+        </div>
+
+        <!-- All Loans -->
+        <div id="loans" class="tab-content">
+            <h2>All Loans</h2>
+            <div class="table-container">
+                <table id="loansTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Loan Amount</th>
+                            <th>Monthly EMI</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Balance</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Customers -->
+        <div id="customers" class="tab-content">
+            <h2>Customers</h2>
+            <div class="table-container">
+                <table id="customersTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Mobile</th>
+                            <th>Email</th>
+                            <th>Total Loans</th>
+                            <th>Total Owed</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+class AuthManager {
+    constructor() {
+        this.users = JSON.parse(localStorage.getItem('lms_users')) || [];
+        this.currentUser = null;
+        this.init();
+    }
+
+    init() {
+        this.bindAuthEvents();
+        this.checkAuth();
+    }
+
+    bindAuthEvents() {
+        document.addEventListener('submit', (e) => {
+            if (e.target.id === 'loginForm') {
+                e.preventDefault();
+                this.login();
+            }
+            if (e.target.id === 'signupForm') {
+                e.preventDefault();
+                this.signup();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (e.target.id === 'showSignup') {
+                e.preventDefault();
+                this.showSignup();
+            }
+            if (e.target.id === 'showLogin') {
+                e.preventDefault();
+                this.showLogin();
+            }
+        });
+    }
+
+    showMessage(message, isError = true) {
+        const msgEl = document.getElementById(isError ? 'errorMessage' : 'successMessage');
+        if (msgEl) {
+            msgEl.textContent = message;
+            msgEl.style.display = 'block';
+            setTimeout(() => msgEl.style.display = 'none', 5000);
+        }
+    }
+
+    showSignup() {
+        document.getElementById('authContainer').innerHTML = `
+            <div class="auth-header">
+                <h1>💰 LMS</h1>
+                <h2>Create Account</h2>
+                <p>Join Loan Management System</p>
+            </div>
+            <div id="errorMessage" class="error-message"></div>
+            <div id="successMessage" class="success-message"></div>
+            <form id="signupForm">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" id="signupName" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label>Email or Mobile *</label>
+                    <input type="text" id="signupUsername" placeholder="john@example.com or 9876543210" required>
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" id="signupPassword" placeholder="Minimum 6 characters" minlength="6" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password *</label>
+                    <input type="password" id="signupConfirmPassword" placeholder="Confirm your password" required>
+                </div>
+                <button type="submit" class="btn btn-auth">Create Account</button>
+            </form>
+            <p style="margin-top: 20px;">
+                Already have an account? <a href="#" id="showLogin" class="auth-switch">Login here</a>
+            </p>
+        `;
+        this.bindAuthEvents();
+    }
+
+    showLogin() {
+        location.reload();
+    }
+
+    signup() {
+        const name = document.getElementById('signupName').value.trim();
+        const username = document.getElementById('signupUsername').value.trim();
+        const password = document.getElementById('signupPassword').value;
+        const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+        if (!name || !username || !password) {
+            this.showMessage('Please fill all fields');
+            return;
+        }
+        if (password.length < 6) {
+            this.showMessage('Password must be at least 6 characters');
+            return;
+        }
+        if (password !== confirmPassword) {
+            this.showMessage('Passwords do not match');
+            return;
+        }
+        if (this.users.find(u => u.username === username)) {
+            this.showMessage('User already exists');
+            return;
+        }
+
+        const user = { id: Date.now(), name, username, password };
+        this.users.push(user);
+        localStorage.setItem('lms_users', JSON.stringify(this.users));
+        this.showMessage('Account created! Please login.', false);
+        setTimeout(() => this.showLogin(), 1500);
+    }
+
+    login() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const user = this.users.find(u => u.username === username && u.password === password);
+        
+        if (user) {
+            this.currentUser = user;
+            localStorage.setItem('lms_current_user', JSON.stringify(user));
+            document.getElementById('mainContainer').classList.add('active');
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('userInfo').textContent = `Welcome, ${user.name}!`;
+            loanManager = new LoanManagerIndia();
+            loanManager.init();
+        } else {
+            this.showMessage('Invalid credentials');
+        }
+    }
+
+    checkAuth() {
+        const savedUser = localStorage.getItem('lms_current_user');
+        if (savedUser) {
+            try {
+                this.currentUser = JSON.parse(savedUser);
+                document.getElementById('mainContainer').classList.add('active');
+                document.getElementById('authContainer').style.display = 'none';
+                document.getElementById('userInfo').textContent = `Welcome, ${this.currentUser.name}!`;
+                loanManager = new LoanManagerIndia();
+                loanManager.init();
+            } catch(e) {
+                localStorage.removeItem('lms_current_user');
+            }
+        }
+    }
+
+    logout() {
+        this.currentUser = null;
+        localStorage.removeItem('lms_current_user');
+        document.getElementById('mainContainer').classList.remove('active');
+        document.getElementById('authContainer').style.display = 'flex';
+        location.reload();
+    }
+}
+
+class LoanManagerIndia {
+    constructor() {
+        this.loans = JSON.parse(localStorage.getItem('loans_india')) || [];
+    }
+
+    init() {
+        this.bindEvents();
+        this.setDefaultDate();
+        this.renderAll();
+        this.updateDashboard();
+    }
+
+    bindEvents() {
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                const targetTab = e.currentTarget.dataset.tab;
+                this.switchTab(targetTab);
+            });
+        });
+
+        // Loan form
+        const loanForm = document.getElementById('loanForm');
+        if (loanForm) {
+            loanForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                this.createLoan();
+            });
+        }
+
+        // Action buttons
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('mark-paid')) {
+                const loanId = parseInt(e.target.dataset.loanId);
+                this.markPayment(loanId);
+            }
+            if (e.target.classList.contains('delete-loan')) {
+                const loanId = parseInt(e.target.dataset.loanId);
+                this.deleteLoan(loanId);
+            }
+        });
+
+        // Logout
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+                authManager.logout();
+            });
+        }
+    }
+
+    setDefaultDate() {
+        const today = new Date().toISOString().split('T')[0];
+        const startDate = document.getElementById('startDate');
+        if (startDate) startDate.value = today;
+    }
+
+    formatINR(amount) {
+        return new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(amount);
+    }
+
+    switchTab(activeTab) {
+        document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        
+        document.querySelector(`[data-tab="${activeTab}"]`).classList.add('active');
+        document.getElementById(activeTab).classList.add('active');
+        
+        if (activeTab === 'loans') this.renderLoans();
+        if (activeTab === 'customers') this.renderCustomers();
+        if (activeTab === 'dashboard') this.updateDashboard();
+    }
+
+    calculateEMI() {
+        const principal = parseFloat(document.getElementById('loanAmount').value);
+        const annualRate = parseFloat(document.getElementById('interestRate').value) / 100;
+        const months = parseInt(document.getElementById('loanTerm').value);
+        
+        const monthlyRate = annualRate / 12;
+        const emi = principal * (monthlyRate * Math.pow(1 + monthlyRate, months)) / 
+                   (Math.pow(1 + monthlyRate, months) - 1);
+        return Math.round(emi);
+    }
+
+    createLoan() {
+        const loan = {
+            id: Date.now(),
+            customerName: document.getElementById('customerName').value,
+            customerPhone: document.getElementById('customerPhone').value,
+            customerEmail: document.getElementById('customerEmail').value,
+            amount: parseFloat(document.getElementById('loanAmount').value),
+            interestRate: parseFloat(document.getElementById('interestRate').value),
+            termMonths: parseInt(document.getElementById('loanTerm').value),
+            startDate: document.getElementById('startDate').value,
+            emi: this.calculateEMI(),
+            payments: [],
+            balance: 0,
+            status: 'pending'
+        };
+        loan.balance = loan.amount;
+        this.loans.unshift(loan);
+        this.saveLoans();
+        this.renderAll();
+        this.updateDashboard();
+        this.resetForm();
+        alert('Loan created successfully!');
+    }
+
+    markPayment(loanId) {
+        const loan = this.loans.find(l => l.id === loanId);
+        if (loan) {
+            const paymentAmount = prompt(`Enter payment amount (₹):\nEMI: ${this.formatINR(loan.emi)}`, loan.emi);
+            if (paymentAmount && parseFloat(paymentAmount) > 0) {
+                const amount = Math.min(parseFloat(paymentAmount), loan.balance);
+                loan.payments.push({
+                    date: new Date().toISOString().split('T')[0],
+                    amount: amount
+                });
+                loan.balance -= amount;
+                if (loan.balance <= 0) {
+                    loan.status = 'paid';
+                    loan.balance = 0;
+                }
+                this.saveLoans();
+                this.renderAll();
+                this.updateDashboard();
+            }
+        }
+    }
+
+    deleteLoan(loanId) {
+        if (confirm('Are you sure you want to delete this loan?')) {
+            this.loans = this.loans.filter(l => l.id !== loanId);
+            this.saveLoans();
+            this.renderAll();
+            this.updateDashboard();
+        }
+    }
+
+    getStatusClass(status) {
+        switch(status) {
+            case 'paid': return 'status-paid';
+            case 'pending': return 'status-pending';
+            case 'overdue': return 'status-overdue';
+            default: return '';
+        }
+    }
+
+    getStatusText(loan) {
+        const today = new Date();
+        const dueDate = new Date(loan.startDate);
+        dueDate.setMonth(dueDate.getMonth() + loan.termMonths);
+        if (today > dueDate && loan.status !== 'paid') {
+            return 'overdue';
+        }
+        return loan.status;
+    }
+
+    renderLoans() {
+        const tbody = document.querySelector('#loansTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        this.loans.forEach(loan => {
+            const status = this.getStatusText(loan);
+            const dueDate = new Date(loan.startDate);
+            dueDate.setMonth(dueDate.getMonth() + loan.termMonths);
+            const row = `
+                <tr>
+                    <td>#${loan.id.toString().slice(-6)}</td>
+                    <td>${loan.customerName}<br><small>${loan.customerPhone}</small></td>
+                    <td>${this.formatINR(loan.amount)}</td>
+                    <td>${this.formatINR(loan.emi)}</td>
+                    <td>${dueDate.toLocaleDateString('en-IN')}</td>
+                    <td><span class="${this.getStatusClass(status)}">${status.toUpperCase()}</span></td>
+                    <td>${this.formatINR(loan.balance)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-small mark-paid" data-loan-id="${loan.id}">Pay</button>
+                            <button class="btn btn-small btn-danger delete-loan" data-loan-id="${loan.id}">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    }
+
+    renderCustomers() {
+        const customers = {};
+        this.loans.forEach(loan => {
+            const key = loan.customerPhone || loan.customerEmail || loan.customerName;
+            if (!customers[key]) {
+                customers[key] = {
+                    name: loan.customerName,
+                    phone: loan.customerPhone,
+                    email: loan.customerEmail,
+                    loans: 0,
+                    totalOwed: 0
+                };
+            }
+            customers[key].loans++;
+            customers[key].totalOwed += loan.balance;
+        });
+        const tbody = document.querySelector('#customersTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        Object.values(customers).forEach(customer => {
+            const row = `
+                <tr>
+                    <td>${customer.name}</td>
+                    <td>${customer.phone || 'N/A'}</td>
+                    <td>${customer.email || 'N/A'}</td>
+                    <td>${customer.loans}</td>
+                    <td>${this.formatINR(customer.totalOwed)}</td>
+                    <td><div class="action-buttons"><button class="btn btn-small">View Loans</button></div></td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    }
+
+    updateDashboard() {
+        const totalLoans = this.loans.reduce((sum, loan) => sum + loan.amount, 0);
+        const totalCustomers = new Set(this.loans.map(l => l.customerPhone || l.customerEmail)).size;
+        const pendingPayments = this.loans.filter(l => l.status !== 'paid').reduce((sum, loan) => sum + loan.balance, 0);
+        const overdueLoans = this.loans.filter(l => this.getStatusText(l) === 'overdue').length;
+
+        document.getElementById('totalLoans').textContent = this.formatINR(totalLoans);
+        document.getElementById('totalCustomers').textContent = totalCustomers;
+        document.getElementById('pendingPayments').textContent = this.formatINR(pendingPayments);
+        document.getElementById('overdueLoans').textContent = overdueLoans;
+        this.renderRecentActivity();
+    }
+
+    renderRecentActivity() {
+        const tbody = document.querySelector('#recentActivity tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const recentLoans = this.loans.slice(0, 5);
+        recentLoans.forEach(loan => {
+            const status = this.getStatusText(loan);
+            const row = `
+                <tr>
+                    <td>${new Date(loan.startDate).toLocaleDateString('en-IN')}</td>
+                    <td>${loan.customerName}</td>
+                    <td>${this.formatINR(loan.amount)}</td>
+                    <td><span class="${this.getStatusClass(status)}">${status.toUpperCase()}</span></td>
+                    <td><button class="btn btn-small" onclick="document.querySelector('[data-tab=\\"loans\\"]').click()">View</button></td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    }
+
+    resetForm() {
+        const form = document.getElementById('loanForm');
+        if (form) form.reset();
+        this.setDefaultDate();
+        document.getElementById('interestRate').value = '12';
+        document.getElementById('loanTerm').value = '12';
+    }
+
+    saveLoans() {
+        localStorage.setItem('loans_india', JSON.stringify(this.loans));
+    }
+
+    renderAll() {
+        this.renderLoans();
+        this.renderCustomers();
+    }
+}
+
+// Global instances
+let authManager = new AuthManager();
+let loanManager;
+</script>
+
+
+</body>
+</html>
